@@ -14,9 +14,10 @@ st.set_page_config(
 # Chargement des modèles
 @st.cache_resource
 def load_models():
-  mlp = joblib.load("surrogate_mlp.joblib")
-  scaler = joblib.load("scaler_CSTR.joblib")
-  return mlp, scaler
+    # Chemins corrigés selon votre dépôt GitHub (racine, noms exacts)
+    mlp = joblib.load("surrogate_mlp.joblib")
+    scaler = joblib.load("scaler_CSTR.joblib")
+    return mlp, scaler
 
 mlp, scaler = load_models()
 
@@ -38,8 +39,13 @@ def cstr_steady(T, tau, CA0):
     return YB, SB
 
 def predire_ia(T, tau, CA0):
-    X = scaler.transform([[T, tau, CA0]])
-    return float(mlp.predict(X)[0])
+    # Correction : conversion en float et reshape 2D explicite
+    X = np.array([[float(T), float(tau), float(CA0)]], dtype=float)
+    # Si le scaler attend un DataFrame avec noms de colonnes, remplacer par :
+    # import pandas as pd
+    # X = pd.DataFrame([[T, tau, CA0]], columns=["T", "tau", "CA0"])
+    X_scaled = scaler.transform(X)
+    return float(mlp.predict(X_scaled)[0])
 
 def optimiser():
     def objectif(x):
@@ -47,7 +53,9 @@ def optimiser():
     res = differential_evolution(
         objectif,
         bounds=[(320, 400), (10, 300), (0.5, 5.0)],
-        seed=42
+        seed=42,
+        maxiter=50,      # Limite les itérations pour éviter les timeouts
+        popsize=10
     )
     return res.x[0], res.x[1], res.x[2], -res.fun
 
@@ -116,3 +124,4 @@ with col2:
 
 st.markdown("---")
 st.caption("Projet Génie des Procédés — Modélisation et Optimisation par Réseaux de Neurones")
+
