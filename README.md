@@ -1,1 +1,0 @@
-# Mod-lisation-et-optimisation-d-un-r-acteur-chimique-par-r-seaux-de-neurones
