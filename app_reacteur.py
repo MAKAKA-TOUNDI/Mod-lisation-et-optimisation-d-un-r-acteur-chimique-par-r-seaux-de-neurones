@@ -14,8 +14,9 @@ st.set_page_config(
 # Chargement des modèles
 @st.cache_resource
 def load_models():
-    mlp = joblib.load("livrables/mlp_surrogate_CSTR.joblib")
-    scaler = joblib.load("livrables/scaler_CSTR.joblib")
+  mlp = joblib.load("surrogate_mlp.joblib")
+scaler = joblib.load("scaler_CSTR.joblib")
+
     return mlp, scaler
 
 mlp, scaler = load_models()
