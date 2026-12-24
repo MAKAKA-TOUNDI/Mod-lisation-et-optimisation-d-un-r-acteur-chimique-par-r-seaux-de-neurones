@@ -16,7 +16,7 @@ st.set_page_config(
 def load_models():
   mlp = joblib.load("surrogate_mlp.joblib")
 scaler = joblib.load("scaler_CSTR.joblib")
-return mlp, scaler
+    return mlp, scaler
 
 mlp, scaler = load_models()
 
