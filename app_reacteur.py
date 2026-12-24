@@ -1,5 +1,6 @@
 import streamlit as st
 import numpy as np
+import pandas as pd
 import joblib
 import matplotlib.pyplot as plt
 from scipy.optimize import differential_evolution
@@ -14,7 +15,7 @@ st.set_page_config(
 # Chargement des modèles
 @st.cache_resource
 def load_models():
-    # Chemins corrigés selon votre dépôt GitHub (racine, noms exacts)
+    # Noms exacts des fichiers à la racine de votre dépôt GitHub
     mlp = joblib.load("surrogate_mlp.joblib")
     scaler = joblib.load("scaler_CSTR.joblib")
     return mlp, scaler
@@ -39,11 +40,11 @@ def cstr_steady(T, tau, CA0):
     return YB, SB
 
 def predire_ia(T, tau, CA0):
-    # Correction : conversion en float et reshape 2D explicite
-    X = np.array([[float(T), float(tau), float(CA0)]], dtype=float)
-    # Si le scaler attend un DataFrame avec noms de colonnes, remplacer par :
-    # import pandas as pd
-    # X = pd.DataFrame([[T, tau, CA0]], columns=["T", "tau", "CA0"])
+    # Utilisation d'un DataFrame pour respecter les noms de colonnes attendus par le scaler
+    X = pd.DataFrame(
+        [[float(T), float(tau), float(CA0)]],
+        columns=["T", "tau", "CA0"]
+    )
     X_scaled = scaler.transform(X)
     return float(mlp.predict(X_scaled)[0])
 
@@ -54,7 +55,7 @@ def optimiser():
         objectif,
         bounds=[(320, 400), (10, 300), (0.5, 5.0)],
         seed=42,
-        maxiter=50,      # Limite les itérations pour éviter les timeouts
+        maxiter=50,
         popsize=10
     )
     return res.x[0], res.x[1], res.x[2], -res.fun
